@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.worker_context import worker_env
+
 DEFAULT_WRANGLER_CONFIG = (
     Path(__file__).resolve().parents[2] / "cloudflare" / "wrangler.jsonc"
 )
@@ -27,6 +29,7 @@ class CloudflareConfig:
     api_token: str = ""
     d1_timeout_seconds: float = 15.0
     require_http_api: bool = False
+    worker_binding: bool = False
 
     @property
     def uses_http_api(self) -> bool:
@@ -34,6 +37,8 @@ class CloudflareConfig:
 
     @property
     def d1_mode(self) -> str:
+        if self.worker_binding:
+            return "worker-binding"
         return "http-api" if self.require_http_api or self.uses_http_api else "wrangler-cli"
 
     @property
@@ -59,6 +64,16 @@ def load_wrangler_config(path: Path | None = None) -> dict:
 
 
 def get_cloudflare_config(wrangler_path: Path | None = None) -> CloudflareConfig:
+    env = worker_env.get()
+    if env is not None:
+        return CloudflareConfig(
+            wrangler_config_path=DEFAULT_WRANGLER_CONFIG,
+            d1_database_name=str(env.D1_DATABASE_NAME),
+            d1_database_id=str(env.D1_DATABASE_ID),
+            r2_bucket=str(env.R2_BUCKET),
+            worker_binding=True,
+        )
+
     cfg_path = wrangler_path or Path(
         os.getenv("WRANGLER_CONFIG_PATH", str(DEFAULT_WRANGLER_CONFIG))
     )

@@ -5,10 +5,10 @@ description = "FastAPI parsing, column mapping, normalization, and validation se
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.34.0",
+    "uvicorn[standard]>=0.34.0; sys_platform != 'emscripten'",
     "python-multipart>=0.0.20",
     "openpyxl>=3.1.5",
-    "rapidfuzz>=3.12.0",
+    "rapidfuzz>=3.12.0; sys_platform != 'emscripten'",
     "pydantic>=2.10.0",
     "httpx>=0.28.0",
     "python-dotenv>=1.0.1",
@@ -16,6 +16,10 @@ dependencies = [
 ]
 
 [dependency-groups]
+worker = [
+    "workers-py==1.17.11",
+    "workers-runtime-sdk",
+]
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.9.0",

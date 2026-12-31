@@ -15,6 +15,7 @@ from typing import Any
 import httpx
 
 from app.connectors.config import CloudflareConfig, ConnectorConfigError, get_cloudflare_config
+from app.worker_context import worker_env
 
 CF_API_BASE = "https://api.cloudflare.com/client/v4"
 
@@ -51,6 +52,8 @@ class D1Client:
     ) -> None:
         self.config = config or get_cloudflare_config()
         self._transport = transport
+        env = worker_env.get()
+        self._binding = env.DB if env is not None else None
 
     @property
     def endpoint(self) -> str:
@@ -64,9 +67,19 @@ class D1Client:
         sql: str,
         params: list[Any] | None = None,
     ) -> list[dict[str, Any]]:
+        if self._binding is not None:
+            try:
+                result = await self._prepare_binding(sql, params).all()
+                return result.results
+            except Exception as exc:
+                raise D1Error(f"Cloudflare D1 binding error: {exc}") from exc
         if self.config.d1_mode == "http-api" or self._transport is not None:
             return await self._query_http(sql, params)
         return await self._query_wrangler(sql, params)
+
+    def _prepare_binding(self, sql: str, params: list[Any] | None) -> Any:
+        statement = self._binding.prepare(sql)
+        return statement.bind(*params) if params else statement
 
     async def _query_http(
         self,
@@ -178,6 +191,14 @@ class D1Client:
     async def query_batch(self, statements: list[tuple[str, list[Any] | None]]) -> None:
         """Execute multiple SQL statements in one remote call to avoid per-row overhead."""
         if not statements:
+            return
+        if self._binding is not None:
+            try:
+                await self._binding.batch([
+                    self._prepare_binding(sql, params) for sql, params in statements
+                ])
+            except Exception as exc:
+                raise D1Error(f"Cloudflare D1 binding error: {exc}") from exc
             return
         if self.config.d1_mode == "http-api" or self._transport is not None:
             await self._post_query({

@@ -7,11 +7,21 @@ import io
 import json
 import math
 import re
+import sys
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from openpyxl import load_workbook
-from rapidfuzz import fuzz
+
+if sys.platform == "emscripten":
+    from difflib import SequenceMatcher
+
+    def _token_sort_ratio(left: str, right: str) -> float:
+        return 100 * SequenceMatcher(
+            None, " ".join(sorted(left.split())), " ".join(sorted(right.split()))
+        ).ratio()
+else:
+    from rapidfuzz.fuzz import token_sort_ratio as _token_sort_ratio
 
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
 
@@ -235,7 +245,7 @@ def suggest_mappings(
         best_score = 0.0
         for fname in field_names:
             candidates = [normalize_header(fname)] + [normalize_header(a) for a in ALIASES.get(fname, [])]
-            score = max(fuzz.token_sort_ratio(norm_src, cand) for cand in candidates) / 100.0
+            score = max(_token_sort_ratio(norm_src, cand) for cand in candidates) / 100.0
             if score > best_score:
                 best_score = score
                 best_field = fname

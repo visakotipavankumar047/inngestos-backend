@@ -1,10 +1,20 @@
 {
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
-  "name": "ingestos-api",
+  "name": "inngestos-backend",
   "account_id": "3abe96d14e52fbe299484609645d7fcb",
-  "main": "app/worker.py",
-  "compatibility_date": "2026-01-01",
+  "main": ".wrangler/worker/worker.py",
+  "compatibility_date": "2026-12-30",
   "compatibility_flags": ["python_workers"],
+  "rules": [{ "type": "ESModule", "globs": ["scrypt.mjs"], "fallthrough": true }],
+  "build": {
+    "command": "sh build-worker.sh",
+    "watch_dir": ["app", "worker.py", "scrypt.mjs", "pyproject.toml", "build-worker.sh"]
+  },
+  "vars": {
+    "D1_DATABASE_NAME": "ingestos-db",
+    "D1_DATABASE_ID": "54f33dd6-28f7-44c7-8399-db5237d1e7d0",
+    "R2_BUCKET": "ingestos-uploads"
+  },
   "d1_databases": [
     {
       "binding": "DB",
