@@ -1,0 +1,29 @@
+[project]
+name = "ingestos-backend"
+version = "0.1.0"
+description = "FastAPI parsing, column mapping, normalization, and validation service for IngestOS"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "python-multipart>=0.0.20",
+    "openpyxl>=3.1.5",
+    "rapidfuzz>=3.12.0",
+    "pydantic>=2.10.0",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.0.1",
+    "pyjwt>=2.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

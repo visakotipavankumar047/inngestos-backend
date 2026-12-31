@@ -1,0 +1,14 @@
+# Environment / secrets
+.env*
+!.env.example
+.dev.vars*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Cloudflare Wrangler
+.wrangler/

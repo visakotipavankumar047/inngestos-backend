@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "ingestos-api",
+  "account_id": "3abe96d14e52fbe299484609645d7fcb",
+  "main": "app/worker.py",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["python_workers"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ingestos-db",
+      "database_id": "54f33dd6-28f7-44c7-8399-db5237d1e7d0",
+      "migrations_dir": "./cloudflare/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "ingestos-uploads"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
