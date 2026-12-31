@@ -5,6 +5,7 @@
   "main": ".wrangler/worker/worker.py",
   "compatibility_date": "2026-12-30",
   "compatibility_flags": ["python_workers"],
+  "secrets": { "required": ["JWT_SECRET_KEY"] },
   "rules": [{ "type": "ESModule", "globs": ["scrypt.mjs"], "fallthrough": true }],
   "build": {
     "command": "sh build-worker.sh",
